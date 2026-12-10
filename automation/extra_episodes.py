@@ -1751,3 +1751,503 @@ EXTRA_TOPICS.extend([
     ]
   }
 ])
+
+# Original science recovery reserve, December 10.
+EXTRA_TOPICS.extend([
+  {
+    "slug": "science-einstein-cross",
+    "title": "Why Can One Quasar Appear Four Times?",
+    "beats": [
+      [
+        "One distant quasar can appear as four separate lights in the sky.",
+        "LOOK CLOSER",
+        "four luminous quasar images around elliptical galaxy"
+      ],
+      [
+        "A foreground galaxy bends light through its gravitational field.",
+        "THE SCIENCE",
+        "foreground galaxy curved light rays"
+      ],
+      [
+        "Different light paths form multiple images of the same distant source.",
+        "HOW IT WORKS",
+        "four paths around galaxy lens"
+      ],
+      [
+        "Those paths can have different travel times, revealing changes at different moments.",
+        "THE EVIDENCE",
+        "four offset quasar light pulses"
+      ],
+      [
+        "Gravity turns an ordinary galaxy into a natural cosmic telescope.",
+        "COSMIC PERSPECTIVE",
+        "wide gravitational lens galaxy"
+      ]
+    ]
+  },
+  {
+    "slug": "science-clock-altitude",
+    "title": "Why Do Mountain Clocks Tick Faster?",
+    "beats": [
+      [
+        "A clock on a mountain ticks slightly faster than one at sea level.",
+        "LOOK CLOSER",
+        "mountain summit atomic clock"
+      ],
+      [
+        "General relativity predicts that gravity affects elapsed time.",
+        "THE SCIENCE",
+        "Earth gravity curved grid"
+      ],
+      [
+        "Higher altitude means a slightly different gravitational potential.",
+        "HOW IT WORKS",
+        "two clocks at different elevations"
+      ],
+      [
+        "Precision atomic clocks can measure even tiny differences in height.",
+        "THE EVIDENCE",
+        "laboratory atomic clock laser"
+      ],
+      [
+        "Time is not a universal metronome, even here on Earth.",
+        "COSMIC PERSPECTIVE",
+        "Earth horizon mountain clocks"
+      ]
+    ]
+  },
+  {
+    "slug": "science-quasar-jets",
+    "title": "How Can a Black Hole Launch a Jet?",
+    "beats": [
+      [
+        "Some galaxies launch narrow jets extending far beyond their stars.",
+        "LOOK CLOSER",
+        "galaxy with twin plasma jets"
+      ],
+      [
+        "Matter spiraling toward a black hole forms a hot accretion disk.",
+        "THE SCIENCE",
+        "black hole hot accretion disk"
+      ],
+      [
+        "Magnetic fields can channel energy into fast streams of plasma.",
+        "HOW IT WORKS",
+        "twisted magnetic field plasma"
+      ],
+      [
+        "The jets originate outside the event horizon, not from inside it.",
+        "THE EVIDENCE",
+        "jet base outside dark horizon"
+      ],
+      [
+        "These enormous beams reveal how gravity and magnetism work together.",
+        "COSMIC PERSPECTIVE",
+        "radio galaxy twin lobes"
+      ]
+    ]
+  },
+  {
+    "slug": "science-cosmic-web",
+    "title": "What Holds the Cosmic Web Together?",
+    "beats": [
+      [
+        "Galaxies trace an enormous web across the observable universe.",
+        "LOOK CLOSER",
+        "cosmic web glowing filaments"
+      ],
+      [
+        "Gravity amplified tiny density differences in the early universe.",
+        "THE SCIENCE",
+        "early universe density ripples"
+      ],
+      [
+        "Matter gathered into filaments, clusters and broad empty regions.",
+        "HOW IT WORKS",
+        "galaxy clusters at filament junctions"
+      ],
+      [
+        "Dark matter helps explain the growth of this large scale structure.",
+        "THE EVIDENCE",
+        "dark matter simulation translucent network"
+      ],
+      [
+        "Our galaxy occupies just one small part of this immense network.",
+        "COSMIC PERSPECTIVE",
+        "zoom out from spiral galaxy"
+      ]
+    ]
+  },
+  {
+    "slug": "science-stellar-parallax",
+    "title": "How Do We Measure Distance to Stars?",
+    "beats": [
+      [
+        "A nearby star appears to shift against distant stars as Earth orbits.",
+        "LOOK CLOSER",
+        "nearby star against distant star field"
+      ],
+      [
+        "Astronomers measure this tiny angular change called parallax.",
+        "THE SCIENCE",
+        "Earth opposite sides of solar orbit"
+      ],
+      [
+        "A larger apparent shift generally means a closer star.",
+        "HOW IT WORKS",
+        "triangular sight lines to star"
+      ],
+      [
+        "Space telescopes measure shifts far smaller than human eyes can detect.",
+        "THE EVIDENCE",
+        "space telescope optical instrument"
+      ],
+      [
+        "Geometry turns Earth's orbit into a ruler for the galaxy.",
+        "COSMIC PERSPECTIVE",
+        "three dimensional stellar map"
+      ]
+    ]
+  },
+  {
+    "slug": "science-white-dwarf-crystal",
+    "title": "Can a Dead Star Crystallize?",
+    "beats": [
+      [
+        "Some dead stars slowly turn their interiors into crystalline matter.",
+        "LOOK CLOSER",
+        "white dwarf glowing remnant"
+      ],
+      [
+        "White dwarfs contain extremely dense material rich in carbon and oxygen.",
+        "THE SCIENCE",
+        "cutaway dense carbon oxygen interior"
+      ],
+      [
+        "As they cool, ions can arrange into an ordered solid lattice.",
+        "HOW IT WORKS",
+        "ordered ion lattice closeup"
+      ],
+      [
+        "Crystallization releases energy and changes how quickly the star cools.",
+        "THE EVIDENCE",
+        "cooling white dwarf heat glow"
+      ],
+      [
+        "A stellar remnant can become a crystal without resembling a gemstone.",
+        "COSMIC PERSPECTIVE",
+        "ancient white dwarf star field"
+      ]
+    ]
+  },
+  {
+    "slug": "science-gravitational-redshift",
+    "title": "Why Does Gravity Change the Color of Light?",
+    "beats": [
+      [
+        "Light climbing away from a massive object can arrive with lower frequency.",
+        "LOOK CLOSER",
+        "compact star emitting blue light"
+      ],
+      [
+        "This effect is called gravitational redshift.",
+        "THE SCIENCE",
+        "light waves stretching outward"
+      ],
+      [
+        "Observers at different gravitational potentials measure different frequencies.",
+        "HOW IT WORKS",
+        "two observers near massive star"
+      ],
+      [
+        "Sensitive instruments detect this effect near Earth and distant stars.",
+        "THE EVIDENCE",
+        "spectrometer shifted absorption lines"
+      ],
+      [
+        "Even the color of light can reveal the geometry of spacetime.",
+        "COSMIC PERSPECTIVE",
+        "star and distant red light waves"
+      ]
+    ]
+  },
+  {
+    "slug": "science-neutrino-sun",
+    "title": "Particles That Escape the Heart of the Sun",
+    "beats": [
+      [
+        "Particles called neutrinos stream out from the heart of our Sun.",
+        "LOOK CLOSER",
+        "Sun cutaway glowing core"
+      ],
+      [
+        "Nuclear fusion produces neutrinos alongside energy that heats the star.",
+        "THE SCIENCE",
+        "fusion particles in solar plasma"
+      ],
+      [
+        "Most neutrinos pass through ordinary matter without interacting.",
+        "HOW IT WORKS",
+        "neutrino tracks through Earth"
+      ],
+      [
+        "Huge underground detectors capture a tiny fraction of these particles.",
+        "THE EVIDENCE",
+        "underground water detector light flash"
+      ],
+      [
+        "They give us a direct messenger from the solar core.",
+        "COSMIC PERSPECTIVE",
+        "Sun Earth neutrino stream"
+      ]
+    ]
+  },
+  {
+    "slug": "science-ring-galaxy",
+    "title": "How Does a Galaxy Become a Ring?",
+    "beats": [
+      [
+        "Some galaxies display a spectacular ring of bright young stars.",
+        "LOOK CLOSER",
+        "Cartwheel style ring galaxy"
+      ],
+      [
+        "A passing galaxy can disturb the disk of another galaxy.",
+        "THE SCIENCE",
+        "small galaxy passing through disk"
+      ],
+      [
+        "The disturbance can create an outward moving wave of compressed gas.",
+        "HOW IT WORKS",
+        "outward density wave in gas"
+      ],
+      [
+        "New stars form in the compressed regions, lighting up the ring.",
+        "THE EVIDENCE",
+        "blue star forming ring closeup"
+      ],
+      [
+        "A cosmic collision can reshape a galaxy without destroying every star.",
+        "COSMIC PERSPECTIVE",
+        "wide ring galaxy companion"
+      ]
+    ]
+  },
+  {
+    "slug": "science-stellar-spectra",
+    "title": "How Can Starlight Reveal Chemistry?",
+    "beats": [
+      [
+        "A beam of starlight contains clues to the elements inside a star.",
+        "LOOK CLOSER",
+        "star beam through prism"
+      ],
+      [
+        "Splitting light into a spectrum reveals dark and bright lines.",
+        "THE SCIENCE",
+        "rainbow spectrum dark lines"
+      ],
+      [
+        "Atoms absorb or emit light at characteristic frequencies.",
+        "HOW IT WORKS",
+        "atomic electron energy transition"
+      ],
+      [
+        "Astronomers compare these patterns with laboratory measurements.",
+        "THE EVIDENCE",
+        "laboratory spectrometer comparison"
+      ],
+      [
+        "We can identify distant elements without ever visiting the star.",
+        "COSMIC PERSPECTIVE",
+        "star spectrum floating beside telescope"
+      ]
+    ]
+  },
+  {
+    "slug": "science-binary-pulsar",
+    "title": "Two Stars That Test Einstein",
+    "beats": [
+      [
+        "Two compact stars orbiting each other can test general relativity.",
+        "LOOK CLOSER",
+        "binary neutron stars"
+      ],
+      [
+        "A pulsar sends regular beams of radio waves as it rotates.",
+        "THE SCIENCE",
+        "rotating pulsar radio beam"
+      ],
+      [
+        "Astronomers time those pulses to track changes in the orbit.",
+        "HOW IT WORKS",
+        "radio telescope pulse timing"
+      ],
+      [
+        "Some binary systems lose orbital energy through gravitational waves.",
+        "THE EVIDENCE",
+        "ripples in spacetime around binary"
+      ],
+      [
+        "Their shrinking orbits provide evidence for Einstein's predictions.",
+        "COSMIC PERSPECTIVE",
+        "compact stars slowly spiraling"
+      ]
+    ]
+  },
+  {
+    "slug": "science-habitable-zone",
+    "title": "Why Is the Habitable Zone Not Enough?",
+    "beats": [
+      [
+        "A planet can orbit in the habitable zone and still be hostile to life.",
+        "LOOK CLOSER",
+        "star with translucent habitable orbital band"
+      ],
+      [
+        "The zone describes distances where surface liquid water might be possible.",
+        "THE SCIENCE",
+        "rocky planet in temperate orbit"
+      ],
+      [
+        "Atmospheric pressure and greenhouse gases can change surface temperatures.",
+        "HOW IT WORKS",
+        "planet atmosphere cross section"
+      ],
+      [
+        "Radiation, chemistry and geological activity also matter.",
+        "THE EVIDENCE",
+        "stellar radiation hitting planet"
+      ],
+      [
+        "A promising orbit is only the beginning of the search for life.",
+        "COSMIC PERSPECTIVE",
+        "diverse rocky exoplanets"
+      ]
+    ]
+  },
+  {
+    "slug": "science-cosmic-microwave",
+    "title": "The Oldest Light We Can See",
+    "beats": [
+      [
+        "The universe is filled with faint microwave radiation from its early history.",
+        "LOOK CLOSER",
+        "hot early universe plasma"
+      ],
+      [
+        "Before atoms formed, free electrons scattered light through hot plasma.",
+        "THE SCIENCE",
+        "photons scattering off electrons"
+      ],
+      [
+        "As the universe cooled, light could travel much more freely.",
+        "HOW IT WORKS",
+        "transparent expanding primordial gas"
+      ],
+      [
+        "Cosmic expansion stretched that ancient light into microwave wavelengths.",
+        "THE EVIDENCE",
+        "stretched microwave wavefronts"
+      ],
+      [
+        "Its tiny temperature variations reveal clues about the early universe.",
+        "COSMIC PERSPECTIVE",
+        "all sky microwave temperature map"
+      ]
+    ]
+  },
+  {
+    "slug": "science-quantum-tunnel",
+    "title": "How Can Particles Cross a Barrier?",
+    "beats": [
+      [
+        "Quantum particles can sometimes cross barriers classical physics forbids.",
+        "LOOK CLOSER",
+        "particle wave approaching energy barrier"
+      ],
+      [
+        "Their behavior is described by a wavefunction rather than a fixed trajectory.",
+        "THE SCIENCE",
+        "wavefunction probability curve"
+      ],
+      [
+        "The wavefunction can extend into and beyond a finite barrier.",
+        "HOW IT WORKS",
+        "decaying wave inside barrier"
+      ],
+      [
+        "This gives a measurable probability of finding the particle on the other side.",
+        "THE EVIDENCE",
+        "small transmitted wave packet"
+      ],
+      [
+        "Quantum tunneling helps explain processes from electronics to stellar fusion.",
+        "COSMIC PERSPECTIVE",
+        "stellar fusion and tunnel junction"
+      ]
+    ]
+  },
+  {
+    "slug": "science-brown-dwarf",
+    "title": "The Stars That Never Quite Ignited",
+    "beats": [
+      [
+        "Brown dwarfs occupy a range between giant planets and ordinary stars.",
+        "LOOK CLOSER",
+        "dim brown dwarf with cloud bands"
+      ],
+      [
+        "They lack enough mass to sustain ordinary hydrogen fusion like the Sun.",
+        "THE SCIENCE",
+        "mass comparison giant planet and star"
+      ],
+      [
+        "Some can briefly fuse deuterium early in their lives.",
+        "HOW IT WORKS",
+        "brown dwarf interior fusion glow"
+      ],
+      [
+        "They gradually cool and often glow most strongly in infrared light.",
+        "THE EVIDENCE",
+        "infrared glowing cool atmosphere"
+      ],
+      [
+        "These objects blur the familiar boundary between planets and stars.",
+        "COSMIC PERSPECTIVE",
+        "brown dwarf drifting in star field"
+      ]
+    ]
+  },
+  {
+    "slug": "science-galaxy-rotation",
+    "title": "Why Do Galaxy Outskirts Rotate So Fast?",
+    "beats": [
+      [
+        "Stars far from a galaxy's center often orbit faster than visible matter alone predicts.",
+        "LOOK CLOSER",
+        "spiral galaxy rotating disk"
+      ],
+      [
+        "Astronomers measure orbital speeds using the motion of stars and gas.",
+        "THE SCIENCE",
+        "outer stars with velocity arrows"
+      ],
+      [
+        "The resulting rotation curves reveal a mismatch with visible mass estimates.",
+        "HOW IT WORKS",
+        "radio gas velocity map"
+      ],
+      [
+        "An extended dark matter halo is a leading explanation for this behavior.",
+        "THE EVIDENCE",
+        "translucent spherical dark matter halo"
+      ],
+      [
+        "Galaxy rotation remains a powerful clue to the universe's unseen matter.",
+        "COSMIC PERSPECTIVE",
+        "galaxy rotation curve diagram"
+      ]
+    ]
+  }
+])
