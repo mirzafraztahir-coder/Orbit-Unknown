@@ -126,14 +126,32 @@ def choose_today():
     slot = os.environ.get("ORBIT_SLOT", "").strip().lower()
     if slot not in ("morning", "evening"):
         raise RuntimeError("ORBIT_SLOT must be morning or evening; refusing ambiguous production")
-    # Each slot consumes one distinct episode. Reserve the original Sun Vanished
-    # episode as the reference movie, not as a recycled upload.
     available = [ep for ep in TOPICS if ep["slug"] != "sun-vanished"]
-    days = (dt - date(2026, 10, 11)).days
-    ordinal = 2 * days + (0 if slot == "morning" else 1)
-    if ordinal < 0 or ordinal >= len(available):
-        raise RuntimeError("Unique topics exhausted: add original episodes; never silently repeat videos.")
-    topic = available[ordinal]
+    receipts = {}
+    used = set()
+    def normalized(value):
+        return re.sub(r"[^a-z0-9]+", "", str(value).lower())
+    for path in Path("published").glob("*.json"):
+        record = json.loads(path.read_text())
+        if not record.get("video_id") or not record.get("topic"):
+            raise RuntimeError("Unverified publication receipt: " + str(path))
+        used.add(normalized(record["topic"]))
+        receipts[record.get("edition_id", path.stem)] = record
+    edition = dt.isoformat() + "-" + slot
+    if edition in receipts:
+        raise RuntimeError("Edition already published: " + edition)
+    # Use receipt-backed unused topics, excluding the reference movie.
+    # Reserve distinct candidates for both daily slots even before either uploads.
+    candidates = [ep for ep in available if normalized(ep["title"]) not in used]
+    if not candidates:
+        raise RuntimeError("Unique topics exhausted: replenish original episodes.")
+    # Stable assignment for the day: evening takes the second candidate unless
+    # today's morning receipt already removed its candidate from the queue.
+    index = int(slot == "evening" and dt.isoformat() + "-morning" not in receipts)
+    if index >= len(candidates):
+        raise RuntimeError("Insufficient distinct topics for this slot.")
+    topic = candidates[index]
+    log("Unused topic reserve: " + str(len(candidates)))
     return dt.isoformat(), topic, slot
 
 def get_json(url, **kwargs):
