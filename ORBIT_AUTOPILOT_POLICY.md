@@ -19,7 +19,7 @@ The afternoon episode must be different from the morning episode and previously 
 
 ## Production quality
 
-A release needs a fresh science story, five separately sourced relevant high-resolution space images, about 40 seconds of 720x1280 footage, restrained pan/zoom movement, clear natural narration, original atmospheric music, readable on-screen captions, and five coherent scene beats. Never allow the obsolete 16-second silent cartoon template to publish.
+A release needs a fresh science story, five separately sourced relevant high-resolution space images, about 20 seconds of 720x1280 footage (five scenes, each timed to its narration line), restrained pan/zoom movement, clear natural narration, original atmospheric music, readable on-screen captions, and five coherent scene beats. Never allow the obsolete 16-second silent cartoon template to publish.
 
 NASA imagery is illustrative documentary source material; it is **not** authentic footage of fictional events such as the Moon disappearing. Descriptions must distinguish hypotheticals from observed events, and third-party copyrighted imagery must not be presented as unrestricted NASA material. The visual quality filter attempts to reject images depicting an unrelated planet; manual visual review is still preferable for extraordinary or speculative topics.
 
