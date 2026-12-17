@@ -1,0 +1,13 @@
+n1|en-US-GuyNeural|-8%|-6Hz|Four hundred kilometres above Earth... one crew is about to learn what they would risk for each other.
+mira1|en-US-JennyNeural|-5%|+0Hz|Breathe in for four. Hold for four. You're okay.
+lumen1|en-GB-SoniaNeural|-12%|-2Hz|Commander... I am detecting an unregistered object.
+elias1|en-US-ChristopherNeural|+5%|-2Hz|Mira, Kai, abort E V A. Get inside. Now!
+lumen2|en-GB-SoniaNeural|-12%|-2Hz|A solar storm will reach our orbit in five hours and fifty-two minutes. The dose will be unsurvivable.
+rafi1|en-US-AndrewNeural|-8%|-4Hz|The lifeboat has three seats, kid.
+kai1|en-US-BrianNeural|+8%|+4Hz|He took our only way home!
+mira2|en-US-JennyNeural|-6%|+0Hz|I don't get to choose who deserves to be saved. I only get to choose whether I freeze.
+elias2|en-US-ChristopherNeural|-5%|-2Hz|Don't chase them. Let them come to you.
+kai2|en-US-BrianNeural|+12%|+6Hz|Got them! I got them!
+lumen3|en-GB-SoniaNeural|-15%|-2Hz|If I shut myself down, there is enough power to save him. Thank you for teaching me... Clear, Doctor.
+elias3|en-US-ChristopherNeural|-12%|-3Hz|Did I miss anything?
+n2|en-US-GuyNeural|-10%|-8Hz|Orbit Unknown. The Last Watch.

@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Orb;src:url(fonts/orbitron.woff2)}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2);font-style:italic}
+html,body{margin:0;background:#000;overflow:hidden;width:1280px;height:720px}
+#gl{position:absolute;left:0;top:0;z-index:0}
+#ecg{position:absolute;left:0;top:0;z-index:3;opacity:0}
+#fade{position:absolute;inset:0;background:#000;z-index:4;opacity:0}
+#flash{position:absolute;inset:0;background:#fff;z-index:4;opacity:0}
+.bar{position:absolute;left:0;width:1280px;height:74px;background:#000;z-index:5}
+#top{top:0}#bot{bottom:0}
+#card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Orb;color:#fff;font-size:46px;letter-spacing:.38em;text-shadow:0 0 22px rgba(160,210,255,.45),0 0 4px #000,0 2px 14px rgba(0,0,0,.9);z-index:6;opacity:0;text-align:center;padding-left:.38em}
+#sub{position:absolute;left:0;right:0;bottom:88px;text-align:center;font-family:Inter;font-style:italic;font-size:25px;color:#fff;text-shadow:0 2px 6px #000,0 0 3px #000;z-index:6;opacity:0}
+#sub .who{font-family:Orb;font-style:normal;color:#8fd0ff;font-size:13px;letter-spacing:.3em;display:block;margin-bottom:6px}
+#hud{position:absolute;right:40px;top:22px;font-family:Orb;font-size:20px;letter-spacing:.18em;color:#ffb347;z-index:7;opacity:0;text-shadow:0 0 10px rgba(255,150,40,.6)}
+#bighud{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Orb;color:#ffb347;z-index:6;opacity:0;text-shadow:0 0 24px rgba(255,140,30,.8),0 0 6px #000,0 0 40px rgba(0,0,0,.9)}
+#bighud .l{font-size:22px;letter-spacing:.6em;margin-bottom:10px;padding-left:.6em}
+#bighud .v{font-size:92px;letter-spacing:.08em}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:6;opacity:0}
+#title .a{font-family:Orb;font-size:82px;letter-spacing:.32em;padding-left:.32em;color:#fff;text-shadow:0 0 30px rgba(120,190,255,.7),0 0 80px rgba(80,140,255,.4)}
+#title .b{font-family:Orb;font-size:26px;letter-spacing:.9em;padding-left:.9em;color:#ffcf7a;margin-top:22px;text-shadow:0 0 18px rgba(255,170,60,.6)}
+#sos{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ff2a1a;box-shadow:0 0 30px 10px rgba(255,40,20,.7);z-index:6;opacity:0}
+#sostxt{position:absolute;left:0;right:0;top:400px;text-align:center;font-family:Orb;font-size:14px;letter-spacing:.8em;color:#ff6a5a;z-index:6;opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<canvas id="gl" width="1280" height="720"></canvas>
+<canvas id="ecg" width="1280" height="720"></canvas>
+<div id="fade"></div><div id="flash"></div>
+<div class="bar" id="top"></div><div class="bar" id="bot"></div>
+<div id="card"></div>
+<div id="sub"><span class="who"></span><span class="txt"></span></div>
+<div id="hud"></div>
+<div id="bighud"><div class="l">SOLAR STORM ARRIVAL</div><div class="v"></div></div>
+<div id="title"><div class="a">ORBIT UNKNOWN</div><div class="b">THE LAST WATCH</div></div>
+<div id="sos"></div><div id="sostxt">· · ·  — — —  · · ·</div>
+<script type="module" src="main.js"></script>
+</body></html>
