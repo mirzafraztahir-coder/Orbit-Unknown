@@ -1,4 +1,4 @@
-"""Orbit Unknown: locally generated original astronomy illustrations, 40-second cinematic video.
+"""Orbit Unknown: locally generated original astronomy illustrations, 20-second cinematic Short.
 Recovery note: push-triggered build for the 2026-11-07 evening edition after missing scheduled production.
 No manual uploads, no legacy cartoon templates, and no publication in this script.
 Morning recovery build requested 2026-11-08 after GitHub cron did not produce an edition.
@@ -15,6 +15,7 @@ import subprocess
 import wave
 from datetime import datetime, timedelta, timezone, date
 from extra_episodes import EXTRA_TOPICS
+from short_narration import SHORT_LINES
 from io import BytesIO
 from pathlib import Path
 
@@ -29,7 +30,13 @@ except ImportError as exc:
 
 ROOT = Path("outbox")
 FRAMES = ROOT / "frames_cinematic"
-W, H, FPS, SECONDS = 720, 1280, 20, 40
+W, H, FPS, SECONDS = 720, 1280, 20, 20
+SCENES = 5
+LEAD_IN = 0.15         # silence before the first line
+GAP = 0.12             # pause between lines
+MIN_SCENE = 2.0        # shortest time any picture stays on screen
+MAX_STRETCH = 1.18     # most we will speed narration up (old 40s build allowed 1.17)
+VOICE_RATE = "+12%"
 PKT = timezone(timedelta(hours=5))
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SESSION = requests.Session()
@@ -237,12 +244,15 @@ def overlay(caption, dest):
         d.text(((W-width)/2, y+i*53),line,font=bfont,fill=(255,255,255,255))
     canvas.save(dest)
 
-async def synthesize_voice(beats,folder):
-    """Use Edge neural speech when available, with offline Piper neural fallback."""
+async def synthesize_voice(texts,folder,only=None):
+    """Use Edge neural speech when available, with offline Piper neural fallback.
+
+    texts: one narration line per scene. only: 1-based scene numbers to (re)make."""
+    wanted = [(i,t) for i,t in enumerate(texts,1) if only is None or i in only]
     try:
-        for index,(sentence,_,_) in enumerate(beats,1):
+        for index,sentence in wanted:
             file = folder / f"narration_{index:02d}.mp3"
-            await edge_tts.Communicate(sentence, voice="en-US-ChristopherNeural", rate="+7%").save(str(file))
+            await edge_tts.Communicate(sentence, voice="en-US-ChristopherNeural", rate=VOICE_RATE).save(str(file))
             if not file.is_file() or file.stat().st_size < 2000:
                 raise RuntimeError("Edge narration missing or too small")
         return
@@ -258,7 +268,7 @@ async def synthesize_voice(beats,folder):
             dest.write_bytes(response.content)
     if model.stat().st_size < 1000000:
         raise RuntimeError("Piper neural model download invalid")
-    for index,(sentence,_,_) in enumerate(beats,1):
+    for index,sentence in wanted:
         wav = folder / f"piper_{index:02d}.wav"
         subprocess.run(["python","-m","piper","--model",str(model),"--config",str(config),
                         "--output_file",str(wav)],input=sentence,text=True,check=True)
@@ -268,36 +278,120 @@ async def synthesize_voice(beats,folder):
         if (folder / f"narration_{index:02d}.mp3").stat().st_size < 2000:
             raise RuntimeError("Piper neural narration invalid for scene " + str(index))
 
-def score_and_voice(beats,folder,outfile):
+def first_sentence(text):
+    return re.split(r"(?<=[.?!])\s+", text.strip())[0]
+
+def shorter(text):
+    """Cut a line at its last natural break (comma, dash, ' but ', ' and ') so it
+    still reads as a sentence. Returns None when nothing sensible is left."""
+    body = text.rstrip(" .?!")
+    end = "?" if text.rstrip().endswith("?") else "."
+    for sep in [", ", " — ", " - ", "; ", " but ", " while ", " because ", " even though ", " so ", " and "]:
+        pos = body.rfind(sep)
+        if pos > 0:
+            head = body[:pos].rstrip(" ,;")
+            if len(head.split()) >= 5:
+                return head + end
+    return None
+
+def trim_silence(path):
+    """Remove the silence speech engines pad before and after each line."""
+    tmp = path.with_name(path.stem + "_trim.mp3")
+    edge = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05"
+    command(["ffmpeg","-y","-loglevel","error","-i",str(path),
+             "-af",f"{edge},areverse,{edge},areverse",
+             "-codec:a","libmp3lame","-qscale:a","3",str(tmp)])
+    if tmp.stat().st_size >= 1500:
+        tmp.replace(path)
+    else:
+        tmp.unlink()
+
+def audio_seconds(path):
+    out = command(["ffprobe","-v","error","-show_entries","format=duration",
+                   "-of","default=nw=1:nk=1",str(path)],capture=True)
+    return float(out.strip())
+
+def plan_narration(beats,folder,slug=None):
+    """Fit five spoken lines into SECONDS and decide how long each picture shows.
+
+    Each scene lasts as long as its own line, so the picture always matches what
+    is being said. Long lines are shortened at a natural break, and only as a
+    last resort the voice is sped up a little (at most MAX_STRETCH)."""
+    texts = list(SHORT_LINES.get(slug) or [first_sentence(b[0]) for b in beats])
+    asyncio.run(synthesize_voice(texts,folder))
+    for i in range(1,SCENES+1): trim_silence(folder/f"narration_{i:02d}.mp3")
+    lengths = [audio_seconds(folder/f"narration_{i:02d}.mp3") for i in range(1,SCENES+1)]
+    budget = SECONDS - LEAD_IN - GAP*SCENES - 0.2
+    while sum(lengths) > budget:
+        # shorten the longest line that can still be shortened
+        order = sorted(range(SCENES), key=lambda i: -lengths[i])
+        for i in order:
+            cut = shorter(texts[i])
+            if cut:
+                texts[i] = cut
+                asyncio.run(synthesize_voice(texts,folder,only={i+1}))
+                trim_silence(folder/f"narration_{i+1:02d}.mp3")
+                lengths[i] = audio_seconds(folder/f"narration_{i+1:02d}.mp3")
+                break
+        else:
+            break
+    # Speed up only as much as needed, remembering short lines still keep
+    # their picture on screen for at least MIN_SCENE.
+    def total(st):
+        return LEAD_IN + sum(max(MIN_SCENE, x/st + GAP) for x in lengths) + 0.2
+    stretch = 1.0
+    while total(stretch) > SECONDS and stretch < MAX_STRETCH:
+        stretch = round(stretch + 0.01, 2)
+    if total(stretch) > SECONDS:
+        raise RuntimeError(f"QUALITY GATE: narration {sum(lengths):.1f}s cannot fit a {SECONDS}s Short")
+    spoken = [x/stretch for x in lengths]
+    # Give every scene its line plus a pause, then share leftover time evenly.
+    need = [max(MIN_SCENE, x + GAP) for x in spoken]
+    need[0] += LEAD_IN
+    spare = (SECONDS - sum(need)) / SCENES
+    if spare < 0:
+        raise RuntimeError("QUALITY GATE: scenes do not fit the Short length")
+    frames, edges, t = [], [0.0], 0.0
+    total_frames = SECONDS*FPS
+    for i,n in enumerate(need):
+        t += n + spare
+        edges.append(t)
+    edge_frames = [round(e*FPS) for e in edges]
+    edge_frames[-1] = total_frames
+    frames = [edge_frames[i+1]-edge_frames[i] for i in range(SCENES)]
+    bounds = [(edge_frames[i]/FPS, edge_frames[i+1]/FPS) for i in range(SCENES)]
+    log("Narration plan: "+json.dumps([{"text":x,"seconds":round(d,2),"scene":b}
+                                        for x,d,b in zip(texts,spoken,bounds)]))
+    return texts, stretch, frames, bounds
+
+def score_and_voice(bounds,stretch,folder,outfile):
     rate=24000
     t=np.arange(SECONDS*rate,dtype=np.float64)/rate
     music=np.zeros(len(t),dtype=np.float64)
     for freq,amp in [(55.0,.023),(82.41,.014),(110.0,.009),(164.8,.008)]:
         music+=amp*np.sin(2*np.pi*freq*t)
     music+=.009*np.sin(2*np.pi*220*t)*(np.sin(2*np.pi*.25*t)**2)
-    music*=np.minimum(1,t/2.0)*np.minimum(1,(SECONDS-t)/3.0)
-    rng=np.random.default_rng(176)
-    for beat in range(5):
-        delta=np.maximum(0,t-beat*8)
-        music+=np.where(t>=beat*8,.028*np.exp(-2*delta)*np.sin(2*np.pi*(48*delta+14*delta*delta)),0)
+    music*=np.minimum(1,t/1.0)*np.minimum(1,(SECONDS-t)/1.5)
+    for start_s,_ in bounds:
+        delta=np.maximum(0,t-start_s)
+        music+=np.where(t>=start_s,.028*np.exp(-2*delta)*np.sin(2*np.pi*(48*delta+14*delta*delta)),0)
     combined=music.copy()
-    for i in range(5):
+    for i,(start_s,end_s) in enumerate(bounds):
         pcm=folder/f"voice_{i+1:02d}.pcm"
         command(["ffmpeg","-y","-loglevel","error","-i",str(folder/f"narration_{i+1:02d}.mp3"),
                  "-ac","1","-ar",str(rate),"-f","s16le",str(pcm)])
         samples=np.fromfile(pcm,dtype="<i2").astype(np.float64)/32768
-        maximum=rate*7.5
-        if len(samples)>maximum:
-            ratio=len(samples)/maximum
-            if ratio>1.17:
-                raise RuntimeError(f"Neural narration in scene {i+1} exceeds 8-second shot ({len(samples)/rate:.1f}s)")
-            samples=np.interp(np.linspace(0,len(samples)-1,int(maximum)),
+        if stretch>1.0:
+            samples=np.interp(np.linspace(0,len(samples)-1,int(len(samples)/stretch)),
                               np.arange(len(samples)),samples)
         voice_rms=np.sqrt(np.mean(samples*samples))
         if voice_rms<.003:
             raise RuntimeError("Narration has low audio level")
         samples*=min(3.3,.15/voice_rms)
-        start=(i*8)*rate+int(rate*.25)
+        offset = LEAD_IN if i==0 else 0.08
+        start=int((start_s+offset)*rate)
+        if start+len(samples) > int(end_s*rate)+int(.05*rate):
+            raise RuntimeError(f"QUALITY GATE: line {i+1} runs past its scene")
         end=min(len(combined),start+len(samples))
         combined[start:end]+=samples[:end-start]
     peak=np.max(np.abs(combined))
@@ -306,7 +400,7 @@ def score_and_voice(beats,folder,outfile):
         wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(rate)
         wav.writeframes((combined*32767).astype("<i2").tobytes())
 
-def render_video(images,captions,folder):
+def render_video(images,captions,frames,folder):
     frame_folder=folder/"frames"
     frame_folder.mkdir(exist_ok=True)
     for p in frame_folder.glob("frame_*.jpg"): p.unlink()
@@ -315,14 +409,15 @@ def render_video(images,captions,folder):
             src=raw.convert("RGB")
         with Image.open(folder/f"overlay_{k+1:02d}.png") as raw_overlay:
             layer=raw_overlay.convert("RGBA")
-        # Refresh on-screen information every 1.6 seconds instead of holding a
-        # short caption for the entire eight-second scene. Five scene images stay
-        # intact; only text pacing and camera movement change.
+        # Caption shown in three-word phrases, each held at least 1.3 seconds.
         headline=captions[k].upper().split()
         chunks=[" ".join(headline[i:i+3]) for i in range(0,len(headline),3)]
         if not chunks: chunks=["DISCOVER MORE"]
-        for f in range(8*FPS):
-            p=f/(8*FPS-1)
+        n=frames[k]
+        first=sum(frames[:k])
+        hold=max(1.3*FPS, n/len(chunks))
+        for f in range(n):
+            p=f/(n-1)
             zoom=1+0.12*p
             crop_w=int(720/zoom);crop_h=int(1280/zoom)
             x=int((src.width-crop_w)*(0.4+0.2*p))
@@ -330,12 +425,9 @@ def render_video(images,captions,folder):
             x=max(0,min(x,src.width-crop_w))
             y=max(0,min(y,src.height-crop_h))
             img=src.crop((x,y,x+crop_w,y+crop_h)).resize((W,H),Image.Resampling.BICUBIC).convert("RGBA")
-            # Five beats of on-screen text per eight-second scene (1.6s each).
-            # The original static overlay is intentionally replaced for faster
-            # reading; avoid flicker by keeping each phrase on screen 1.6s.
             d=ImageDraw.Draw(img,"RGBA")
             font=ImageFont.truetype(FONT,45)
-            label=chunks[min(4,int(f/(FPS*1.6)))%len(chunks)]
+            label=chunks[min(len(chunks)-1,int(f/hold))]
             bbox=d.textbbox((0,0),label,font=font)
             tw=bbox[2]-bbox[0]
             while tw>590 and len(label)>5:
@@ -344,14 +436,14 @@ def render_video(images,captions,folder):
                 if font.size<=28: break
             d.rounded_rectangle((36,960,684,1080),radius=22,fill=(0,0,0,205))
             d.text(((W-tw)/2,985),label,font=font,fill=(255,245,215,255))
-            d.rounded_rectangle((44,1100,44+int(630*(f+1)/(8*FPS)),1107),radius=3,fill=(255,193,75,240))
-            img.convert("RGB").save(frame_folder/f"frame_{k*8*FPS+f:05d}.jpg",quality=86)
+            d.rounded_rectangle((44,1100,44+int(630*(first+f+1)/(SECONDS*FPS)),1107),radius=3,fill=(255,193,75,240))
+            img.convert("RGB").save(frame_folder/f"frame_{first+f:05d}.jpg",quality=86)
     out=ROOT/"latest.mp4"
     command(["ffmpeg","-y","-loglevel","error",
              "-framerate",str(FPS),"-i",str(frame_folder/"frame_%05d.jpg"),
              "-i",str(folder/"final_audio.wav"),
              "-c:v","libx264","-preset","veryfast","-crf","23","-pix_fmt","yuv420p",
-             "-c:a","aac","-b:a","160k","-t","40","-movflags","+faststart",str(out)])
+             "-c:a","aac","-b:a","160k","-t",str(SECONDS),"-movflags","+faststart",str(out)])
     return out
 
 def technical_gate(video,shots,meta):
@@ -362,19 +454,19 @@ def technical_gate(video,shots,meta):
     v=next((s for s in inspect["streams"] if s.get("codec_type")=="video"),None)
     a=next((s for s in inspect["streams"] if s.get("codec_type")=="audio"),None)
     duration=float(inspect["format"]["duration"])
-    if not v or not a or (v["width"],v["height"])!=(W,H) or abs(duration-40)>.4:
+    if not v or not a or (v["width"],v["height"])!=(W,H) or abs(duration-SECONDS)>.4:
         raise RuntimeError("QUALITY GATE: invalid orientation, duration, or audio stream")
     if video.stat().st_size < 350000:
         raise RuntimeError("QUALITY GATE: output video unexpectedly small")
     probe_path=ROOT/"last_frame.jpg"
-    command(["ffmpeg","-y","-loglevel","error","-ss","39.5","-i",str(video),
+    command(["ffmpeg","-y","-loglevel","error","-ss",str(SECONDS-0.5),"-i",str(video),
              "-frames:v","1",str(probe_path)])
     with Image.open(probe_path) as im:
         if sum(ImageStat.Stat(im).stddev)/3 < 8:
             raise RuntimeError("QUALITY GATE: video frames too uniform")
     return {"video":str(video),"duration_seconds":duration,"width":W,"height":H,
             "video_bytes":video.stat().st_size,"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),
-            "scene_count":len(shots),"audio_codec":a["codec_name"],"source":"Orbit Unknown original procedural artwork",
+            "scene_count":len(shots),"target_seconds":SECONDS,"audio_codec":a["codec_name"],"source":"Orbit Unknown original procedural artwork",
             "visual_relevance_gate_version":1,
             "status":"technical_checks_passed"}
 
@@ -393,18 +485,18 @@ def main():
         overlay(caption,work/f"overlay_{i:02d}.png")
         photos.append(frame)
         credits.append(credit)
-    asyncio.run(synthesize_voice(beats,work))
-    score_and_voice(beats,work,work/"final_audio.wav")
-    video=render_video(photos,[b[1] for b in beats],work)
+    texts,stretch,frames,bounds=plan_narration(beats,work,topic["slug"])
+    score_and_voice(bounds,stretch,work,work/"final_audio.wav")
+    video=render_video(photos,[b[1] for b in beats],frames,work)
     credit_lines="\n".join(f"Scene {i}: original generated illustration ({x['query']})" for i,x in enumerate(credits,1))
     package={"edition_date_pkt":edition,"edition_id":edition+"-"+slot,"slot":slot,"topic":topic["title"],"slug":topic["slug"],
-             "script":" ".join(b[0] for b in beats),
+             "script":" ".join(texts),
              "metadata":{"title":topic["title"][:100],
                          "caption":topic["title"]+"\n\nImpossible Questions. Real Science.\n"+
                          "Original astronomy illustrations; hypothetical scenarios are not real footage.\n\n"+
                          credit_lines+"\n\n#space #science #whatif #shorts #orbitunknown",
                          "privacyStatus":"public"},
-             "scenes":[{"start":i*8,"end":(i+1)*8,"voice":v,"caption":c,
+             "scenes":[{"start":round(bounds[i][0],2),"end":round(bounds[i][1],2),"voice":texts[i],"caption":c,
                         "image_id":credits[i]["nasa_id"]} for i,(v,c,q) in enumerate(beats)],
              "source_credits":credits}
     (ROOT/"latest.json").write_text(json.dumps(package,indent=2),encoding="utf-8")

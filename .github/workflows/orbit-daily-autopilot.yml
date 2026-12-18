@@ -178,7 +178,7 @@ jobs:
           audio=next((s for s in info["streams"] if s["codec_type"]=="audio"),None)
           if not video or not audio or (video["width"],video["height"])!=(720,1280):
               raise SystemExit("QUALITY GATE: wrong resolution or missing audio")
-          if abs(float(info["format"]["duration"])-40)>0.5:
+          if abs(float(info["format"]["duration"])-20)>0.5:
               raise SystemExit("QUALITY GATE: wrong duration")
           for other in Path("published").glob("*.json"):
               try:

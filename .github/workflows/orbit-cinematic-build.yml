@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   produce:
-    name: Create and verify separate 40-second science video
+    name: Create and verify separate 20-second science video
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
