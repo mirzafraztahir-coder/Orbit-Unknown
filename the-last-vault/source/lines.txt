@@ -1,0 +1,10 @@
+n1|en-US-GuyNeural|-12%|-8Hz|Every bank keeps secrets.
+e1|en-US-ChristopherNeural|-6%|-4Hz|Meridian Reserve isn't guarding money. It's guarding the launch keys to a weapon in orbit.
+k1|en-US-BrianNeural|+4%|+0Hz|In seventy-two hours, someone turns it on.
+m1|en-US-JennyNeural|-4%|-2Hz|Then we take the keys before they do.
+r1|en-US-AndrewNeural|+0%|-2Hz|You want to rob the most secure bank on Earth?
+e2|en-US-ChristopherNeural|-10%|-4Hz|I designed it.
+k2|en-US-BrianNeural|+12%|+2Hz|They know we're inside!
+m2|en-US-JennyNeural|-8%|-2Hz|Nobody gets left behind.
+e3|en-US-ChristopherNeural|-14%|-5Hz|If this goes wrong... save the world without me.
+n2|en-US-GuyNeural|-14%|-10Hz|One heist. Eight billion lives.
