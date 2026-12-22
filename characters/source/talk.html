@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Orb;src:url(fonts/orbitron.woff2)}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2)}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#000}
+#gl{position:absolute;left:0;top:0}
+.bar{position:absolute;left:0;width:1280px;height:60px;background:#000;z-index:5}
+#sub{position:absolute;left:0;right:0;bottom:80px;text-align:center;font-family:Inter;font-style:italic;font-size:26px;color:#fff;text-shadow:0 2px 6px #000,0 0 3px #000;z-index:6}
+#sub .who{font-family:Orb;font-style:normal;color:#8fd0ff;font-size:13px;letter-spacing:.3em;display:block;margin-bottom:6px}
+#tag{position:absolute;right:30px;top:20px;font-family:Orb;font-size:12px;letter-spacing:.35em;color:#8fd0ff;z-index:7;opacity:.75}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<canvas id="gl" width="1280" height="720"></canvas>
+<div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
+<div id="sub"><span class="who"></span><span class="txt"></span></div><div id="tag">LIP-SYNC TEST v1</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { makeCharacter, dressCast, pose, CAST } from './chars.js';
+const W = 1280, H = 720;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false); renderer.setPixelRatio(1); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.4;
+// background: med bay bokeh
+const bg = document.createElement('canvas'); bg.width = 1280; bg.height = 720; { const x = bg.getContext('2d'); const g = x.createLinearGradient(0, 0, 1280, 720); g.addColorStop(0, '#16303a'); g.addColorStop(0.6, '#0d1820'); g.addColorStop(1, '#1d1410'); x.fillStyle = g; x.fillRect(0, 0, 1280, 720);
+  let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 60; i++) { const px = r() * 1280, py = r() * 720, rad = 20 + r() * 70; const warm = r() < 0.5; const gg = x.createRadialGradient(px, py, 0, px, py, rad); gg.addColorStop(0, warm ? 'rgba(255,190,120,.22)' : 'rgba(120,220,220,.2)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gg; x.fillRect(px - rad, py - rad, rad * 2, rad * 2); } }
+const bgTex = new THREE.CanvasTexture(bg); bgTex.colorSpace = THREE.SRGBColorSpace; scene.background = bgTex;
+const key = new THREE.DirectionalLight(0xffe7d0, 2.4); key.position.set(1.6, 2.4, 2.6); scene.add(key);
+const rim = new THREE.DirectionalLight(0x7fe0e0, 2.6); rim.position.set(-2.2, 1.8, -2.4); scene.add(rim);
+const fill = new THREE.DirectionalLight(0x9fb8ff, 0.5); fill.position.set(-2, 0.5, 2); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0x9fc8d8, 0x2a2018, 0.45));
+const cam = new THREE.PerspectiveCamera(26, W / H, 0.01, 50);
+
+const who = new URLSearchParams(location.search).get('who') || 'mira';
+const ch = dressCast(makeCharacter(CAST[who]), who); scene.add(ch); ch.rotation.y = 0.32;
+const rig = ch.userData.rig;
+let vis = null, line = { who: '', text: '' };
+window.setup = (v, l) => { vis = v; line = l; document.querySelector('#sub .who').textContent = l.who; document.querySelector('#sub .txt').textContent = l.text; };
+const blinkAt = [0.35, 2.45, 4.3, 5.95];
+window.renderFrame = (t) => {
+  const i = Math.min(vis.frames.length - 1, Math.round(t * vis.fps)); const [o, w] = vis.frames[i];
+  const o2 = vis.frames[Math.max(0, i - 2)][0];
+  rig.setMouth(o * 0.85, w * 0.8 - (o > 0.5 ? 0.15 : 0), 0.05);
+  let blink = 0; for (const b of blinkAt) { const d = t - b; if (d > 0 && d < 0.16) blink = Math.sin(d / 0.16 * Math.PI); }
+  const look = -0.28 + 0.05 * Math.sin(t * 0.9) + (t > 3.0 && t < 3.6 ? 0.25 : 0);
+  rig.setEyes(blink, look, 0.02, 0.1);
+  rig.setBrows(0.15 + Math.max(0, o - o2) * 0.8, 0.45, 0);
+  const gest = Math.max(0, Math.sin(Math.min(1, Math.max(0, (t - 2.2) / 3.2)) * Math.PI));
+  pose(ch, {
+    neck: [0.03 * Math.sin(t * 1.4) + o * 0.035, -0.12 + 0.05 * Math.sin(t * 0.7), 0.025 * Math.sin(t * 0.9)],
+    chest: [0.01 * Math.sin(t * 1.6), 0.02 * Math.sin(t * 0.5), 0],
+    lSh: [0.05, 0, -0.14], rSh: [-0.6 * gest, -0.2 * gest, 0.14 + 0.1 * gest], rEl: [-0.3 - 1.25 * gest, 0, 0], lEl: [-0.3, 0, 0],
+  });
+  ch.updateMatrixWorld(true);
+  const hp = ch.userData.head.getWorldPosition(new THREE.Vector3());
+  const push = t / 7;
+  cam.position.set(hp.x - 0.28 + 0.05 * push, hp.y + 0.07, hp.z + 1.95 - 0.3 * push); cam.lookAt(hp.x - 0.07, hp.y - 0.15, hp.z);
+  renderer.render(scene, cam); return true;
+};
+await document.fonts.ready; window.ready = true;
+</script>
+</body></html>

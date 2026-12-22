@@ -1,0 +1,101 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Orb;src:url(fonts/orbitron.woff2)}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(ellipse at 40% 45%,#2c3546 0%,#151a24 55%,#0a0d13 100%);font-family:Inter}
+#gl{position:absolute;left:0;top:0}
+.lab{position:absolute;color:#e8eef7;font-family:Orb;letter-spacing:.18em;font-size:13px;opacity:.8}
+.name{position:absolute;left:56px;top:46px;color:#fff;font-family:Orb;font-size:40px;letter-spacing:.16em}
+.role{position:absolute;left:58px;top:100px;color:#ffcf7a;font-family:Orb;font-size:16px;letter-spacing:.3em}
+.notes{position:absolute;left:58px;bottom:54px;width:560px;color:#b9c4d4;font-size:17px;line-height:1.5}
+.sw{display:inline-block;width:26px;height:26px;border-radius:50%;margin-right:10px;border:2px solid rgba(255,255,255,.25);vertical-align:middle}
+.brand{position:absolute;right:48px;bottom:30px;color:#8fd0ff;font-family:Orb;font-size:13px;letter-spacing:.4em;opacity:.7}
+.div{position:absolute;background:rgba(255,255,255,.08)}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<div id="ov"></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { makeCharacter, dressCast, pose, CAST, makeLumen } from './chars.js';
+
+const W = 1920, H = 1080;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.setScissorTest(true); renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.45;
+const key = new THREE.DirectionalLight(0xfff1e2, 2.6); key.position.set(2.2, 3.2, 3.0); scene.add(key);
+const rim = new THREE.DirectionalLight(0x8fc8ff, 2.4); rim.position.set(-2.6, 2.2, -3.0); scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0xffc89a, 1.0); rim2.position.set(2.8, 1.5, -2.5); scene.add(rim2);
+scene.add(new THREE.HemisphereLight(0xb8c8ff, 0x2a2420, 0.55));
+const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.65)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+function blob(x, z, s = 0.9) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s * 0.6), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.002, z); scene.add(m); return m; }
+
+const cams = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
+function view(x, y, w, h, pos, target, fov = 30) {
+  renderer.setViewport(x, H - y - h, w, h); renderer.setScissor(x, H - y - h, w, h);
+  cams.aspect = w / h; cams.fov = fov; cams.position.copy(pos); cams.lookAt(target); cams.updateProjectionMatrix();
+  renderer.render(scene, cams);
+}
+function headPos(ch) { ch.updateMatrixWorld(true); return ch.userData.head.getWorldPosition(new THREE.Vector3()); }
+const ov = document.getElementById('ov');
+const html = s => ov.insertAdjacentHTML('beforeend', s);
+function clearAll() { renderer.setViewport(0, 0, W, H); renderer.setScissor(0, 0, W, H); renderer.clear(); ov.innerHTML = ''; while (scene.children.length > 4) scene.remove(scene.children[4]); }
+
+const IDLE = { lSh: [0.05, 0, -0.14], rSh: [0.05, 0, 0.14], lEl: [-0.3, 0, 0], rEl: [-0.3, 0, 0] };
+const NOTES = {
+  mira: 'Calm hands, stubborn heart. Patterned headwrap, scar over the left eyebrow, teal flight suit with a medical patch and a stethoscope.',
+  elias: 'Gentle authority and a father. Grey beard, deep-set eyes, reading glasses on a cord, navy suit with commander\u2019s gold shoulder stripes.',
+  kai: 'Brilliant and frightened. Lanky, with curly black hair, an oversized hoodie over an orange suit and a pencil behind his ear. Expressive brows.',
+  rafi: 'Charming, practical and hiding a secret. Stubble, greying temples, rolled sleeves and his wedding ring on a chain round his neck.',
+};
+const SW = { mira: ['#6b3f27', '#14807c', '#c4862a'], elias: ['#d9a88a', '#22355a', '#b8b4ad'], kai: ['#c38a5e', '#d76a24', '#4f5662'], rafi: ['#b27a54', '#5f666e', '#e2b64c'] };
+
+window.sheet = (k) => {
+  clearAll();
+  const ch = dressCast(makeCharacter(CAST[k]), k); pose(ch, IDLE); scene.add(ch); blob(0, 0, 0.9);
+  ch.userData.rig.setMouth(0, 0, 0.25); ch.userData.rig.setEyes(0, 0, 0); ch.userData.rig.setBrows(0, 0, 0);
+  const hp = headPos(ch); const s = ch.scale.x;
+  ch.rotation.y = 0.42; view(0, 0, 900, 1080, new THREE.Vector3(0.2, 1.05 * s, 4.1), new THREE.Vector3(0, 0.9 * s, 0), 30);
+  ch.rotation.y = 0.0; const hp0 = headPos(ch); view(900, 0, 510, 540, hp0.clone().add(new THREE.Vector3(0, 0.0, 1.15)), hp0.clone().add(new THREE.Vector3(0,-0.01,0)), 24);
+  ch.rotation.y = -0.6; const hp1 = headPos(ch); view(1410, 0, 510, 540, hp1.clone().add(new THREE.Vector3(0, 0.0, 1.15)), hp1.clone().add(new THREE.Vector3(0,-0.01,0)), 24);
+  ch.rotation.y = Math.PI / 2; const hp2 = headPos(ch); view(900, 540, 510, 540, hp2.clone().add(new THREE.Vector3(0, 0.0, 1.15)), hp2.clone().add(new THREE.Vector3(0,-0.01,0)), 24);
+  ch.rotation.y = Math.PI; view(1410, 540, 510, 540, new THREE.Vector3(0, 1.0 * s, 4.3), new THREE.Vector3(0, 0.9 * s, 0), 30);
+  const c = CAST[k];
+  html(`<div class="name">${c.name}</div><div class="role">${c.role.toUpperCase()}</div>`);
+  html(`<div class="notes">${SW[k].map(x => `<span class="sw" style="background:${x}"></span>`).join('')}<br><br>${NOTES[k]}</div>`);
+  html(`<div class="div" style="left:900px;top:0;width:1px;height:1080px"></div><div class="div" style="left:900px;top:540px;width:1020px;height:1px"></div><div class="div" style="left:1410px;top:0;width:1px;height:1080px"></div>`);
+  html(`<div class="lab" style="left:924px;top:20px">FRONT</div><div class="lab" style="left:1434px;top:20px">3/4</div><div class="lab" style="left:924px;top:560px">PROFILE</div><div class="lab" style="left:1434px;top:560px">BACK</div><div class="brand">ORBIT UNKNOWN \u00b7 THE LAST WATCH \u00b7 CHARACTER SHEET v1</div>`);
+};
+
+window.lineup = () => {
+  clearAll(); const keys = ['kai', 'mira', 'elias', 'rafi']; const xs = [-1.65, -0.55, 0.55, 1.65];
+  keys.forEach((k, i) => { const ch = dressCast(makeCharacter(CAST[k]), k); pose(ch, IDLE); ch.position.x = xs[i]; ch.rotation.y = -xs[i] * 0.12; ch.userData.rig.setMouth(0, 0, 0.3); scene.add(ch); blob(xs[i], 0, 0.9); });
+  const l = makeLumen(); l.position.set(2.55, 1.55, -0.3); l.rotation.y = -0.4; scene.add(l);
+  view(0, 0, W, H, new THREE.Vector3(0.15, 1.15, 6.1), new THREE.Vector3(0.15, 0.95, 0), 30);
+  html(`<div class="name" style="left:0;right:0;text-align:center;top:40px">THE CREW OF ARGO-7</div>`);
+  ['KAI MORENO', 'DR. MIRA OKAFOR', 'CMDR. ELIAS BRANDT', 'RAFI DUARTE', 'LUMEN'].forEach((n, i) => { const x = [438, 760, 1094, 1426, 1730][i]; html(`<div class="lab" style="left:${x - 140}px;width:280px;text-align:center;top:${i === 4 ? 520 : 1010}px">${n}</div>`); });
+  html(`<div class="brand">CAST LINE-UP v1</div>`);
+};
+
+window.faces = () => {
+  clearAll(); const keys = ['mira', 'elias', 'kai', 'rafi'];
+  const ex = [['NEUTRAL', r => { }], ['"AH"', r => r.setMouth(0.75, 0.15, 0)], ['"OO"', r => r.setMouth(0.4, -0.9, 0)], ['"EE"', r => r.setMouth(0.22, 0.9, 0.3)], ['WORRIED', r => { r.setBrows(0.2, 1, 0); r.setMouth(0.08, -0.1, -0.6); r.setEyes(0, 0.1, -0.1); }], ['SMILE', r => { r.setMouth(0.12, 0.35, 1); r.setEyes(0, 0, 0, 0.5); r.setBrows(0.3, 0, 0); }], ['BLINK', r => r.setEyes(1, 0, 0)]];
+  const cw = 1920 / ex.length, rh = 250, top = 60;
+  keys.forEach((k, row) => {
+    const ch = dressCast(makeCharacter(CAST[k]), k); pose(ch, IDLE); scene.add(ch);
+    ex.forEach(([n, f], col) => { const r = ch.userData.rig; r.setMouth(0, 0, 0.2); r.setEyes(0, 0, 0); r.setBrows(0, 0, 0); f(r); ch.rotation.y = -0.18; const hp = headPos(ch); view(col * cw, top + row * rh, cw, rh, hp.clone().add(new THREE.Vector3(0.07, 0.0, 0.78)), hp.clone().add(new THREE.Vector3(0, -0.01, 0)), 24); });
+    scene.remove(ch);
+  });
+  ex.forEach(([n], col) => html(`<div class="lab" style="left:${col * cw}px;width:${cw}px;text-align:center;top:26px">${n}</div>`));
+  html(`<div class="brand">EXPRESSIONS + LIP-SYNC MOUTH SHAPES v1</div>`);
+};
+await document.fonts.ready; window.ready = true;
+</script>
+</body></html>
