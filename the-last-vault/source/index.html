@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Orb;src:url(fonts/orbitron.woff2)}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2)}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#000}
+#gl{position:absolute;left:0;top:0}
+.ov{position:absolute;left:0;right:0;text-align:center;opacity:0;z-index:5;color:#fff}
+#studio{top:330px;font-family:Orb;font-size:15px;letter-spacing:.6em;color:#c9c2b5}
+#card{top:318px;font-family:Orb;font-size:44px;letter-spacing:.35em;font-weight:700;text-shadow:0 0 30px rgba(255,255,255,.25)}
+#tag{top:110px;font-family:Orb;font-size:20px;letter-spacing:.5em;color:#e8dcc4;text-shadow:0 2px 10px #000}
+#title{top:286px;font-family:Orb;font-weight:900;font-size:92px;letter-spacing:.22em;color:#f4efe6;text-shadow:0 0 40px rgba(255,200,140,.35)}
+#title small{display:block;font-size:17px;letter-spacing:.7em;color:#d9a65a;margin-top:18px;font-weight:400}
+#soon{top:336px;font-family:Orb;font-size:26px;letter-spacing:.8em;color:#e8e2d6}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<canvas id="gl" width="1280" height="720"></canvas>
+<div id="studio" class="ov">ORBIT UNKNOWN PICTURES PRESENTS</div>
+<div id="card" class="ov"></div>
+<div id="tag" class="ov">ONE HEIST. EIGHT BILLION LIVES.</div>
+<div id="title" class="ov">THE LAST VAULT<small>ORBIT UNKNOWN</small></div>
+<div id="soon" class="ov">COMING SOON</div>
+<script type="module" src="./main.js"></script>
+</body></html>
