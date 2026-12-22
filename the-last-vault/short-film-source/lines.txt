@@ -1,0 +1,6 @@
+k1|en-US-BrianNeural|+4%|+0Hz|Their security resets at noon. That gives us ninety seconds.
+r1|en-US-AndrewNeural|+0%|-2Hz|Ninety seconds... to rob the safest bank on Earth?
+e2|en-US-ChristopherNeural|-8%|-4Hz|I built that vault. I know where it's weak.
+m1|en-US-JennyNeural|-4%|-2Hz|Nobody gets hurt. Not them. Not us.
+r2|en-US-AndrewNeural|+10%|+0Hz|Hold on to something!
+e3|en-US-ChristopherNeural|-10%|-4Hz|We didn't steal it. We saved it.

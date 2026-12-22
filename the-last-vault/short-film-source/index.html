@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Orb;src:url(fonts/orbitron.woff2)}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2)}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#000}
+#gl{position:absolute;left:0;top:0}
+.ov{position:absolute;opacity:0;z-index:5;color:#fff}
+#loc{left:70px;bottom:120px;font-family:Orb;font-size:16px;letter-spacing:.45em;color:#fff;text-shadow:0 2px 8px #000}
+#loc small{display:block;font-size:11px;letter-spacing:.5em;color:#ffd08a;margin-top:6px}
+#sub{left:0;right:0;bottom:104px;text-align:center;font-family:Inter;font-size:24px;text-shadow:0 2px 6px #000,0 0 3px #000}
+#sub b{display:block;font-family:Orb;font-weight:400;font-size:11px;letter-spacing:.35em;color:#8fd0ff;margin-bottom:5px}
+#title{left:0;right:0;top:280px;text-align:center;font-family:Orb;font-weight:900;font-size:86px;letter-spacing:.22em;color:#f4efe6;text-shadow:0 0 40px rgba(255,200,140,.45),0 4px 20px #000}
+#title small{display:block;font-size:16px;letter-spacing:.7em;color:#ffcf8a;margin-top:16px;font-weight:400}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<canvas id="gl" width="1280" height="720"></canvas>
+<div id="loc" class="ov">MERIDIAN CITY<small>09:00 — 3 HOURS TO NOON</small></div>
+<div id="sub" class="ov"><b></b><span></span></div>
+<div id="title" class="ov">THE LAST VAULT<small>ONE HEIST · EIGHT BILLION LIVES</small></div>
+<script type="module" src="./short.js"></script>
+</body></html>
