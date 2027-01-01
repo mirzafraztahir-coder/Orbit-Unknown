@@ -9,19 +9,6 @@ on:
         type: choice
         default: evening
         options: [morning, evening]
-  schedule:
-    - cron: "0,40 3 * * *"    # 08:00 and 08:40 PKT, morning primary and backup
-    - cron: "10,55 4 * * *"   # 09:10 and 09:55 PKT, morning recovery
-    - cron: "25 5 * * *"      # 10:25 PKT, final pre-publication recovery
-    - cron: "0,40 10 * * *"   # 15:00 and 15:40 PKT, evening primary and backup
-    - cron: "10 11 * * *"     # 16:10 PKT, evening recovery
-  push:
-    branches: [main]
-    paths:
-      - automation/space_cinematic_v2.py
-      - automation/render_scene_3d.py
-      - automation/extra_episodes.py
-      - .github/workflows/orbit-cinematic-build.yml
 permissions:
   contents: read
   actions: read
